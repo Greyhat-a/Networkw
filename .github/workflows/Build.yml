@@ -3,9 +3,13 @@ name: NetGuard Android Build
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+
   pull_request:
-    branches: [main]
+    branches:
+      - main
+
   workflow_dispatch:
 
 permissions:
@@ -34,10 +38,18 @@ jobs:
       - name: Grant Gradle permission
         run: chmod +x gradlew
 
+      - name: Verify Java and Gradle
+        run: |
+          java -version
+          ./gradlew --version
+
       - name: Build Debug APK
-        run: ./gradlew assembleDebug --stacktrace
+        run: ./gradlew assembleDebug --stacktrace --info
+        env:
+          GRADLE_OPTS: "-Xmx3g -Dfile.encoding=UTF-8"
 
       - name: Upload APK
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: NetGuard-APK
